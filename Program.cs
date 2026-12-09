@@ -8,6 +8,7 @@ using var db = new ClinicContext("clinic_db", "1234");
 
 Query1(db, "терапевт");
 Query2(db);
+Query3(db);
 
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
@@ -38,4 +39,22 @@ static void Query2(ClinicContext db)
 
     foreach (var kv in dict)
         Console.WriteLine($"{kv.Key}: {kv.Value} візитів");
+}
+//3.Для кожного лікаря сума, середня, мінімальна та максимальна вартість прийомів.
+static void Query3(ClinicContext db)
+{
+    Console.WriteLine("\n3. Статистика вартості по лікарях");
+    var res = db.Doctors
+        .Select(d => new
+        {
+            d.Name,
+            Sum = d.Appointments.Where(a => a.Cost != null).Sum(a => (decimal?)a.Cost) ?? 0m,
+            Avg = d.Appointments.Where(a => a.Cost != null).Average(a => (decimal?)a.Cost) ?? 0m,
+            Min = d.Appointments.Where(a => a.Cost != null).Min(a => (decimal?)a.Cost) ?? 0m,
+            Max = d.Appointments.Where(a => a.Cost != null).Max(a => (decimal?)a.Cost) ?? 0m
+        })
+        .ToList();
+
+    foreach (var x in res)
+        Console.WriteLine($"{x.Name}: Сума={x.Sum}, Сер={x.Avg:F2}, Мін={x.Min}, Макс={x.Max}");
 }
