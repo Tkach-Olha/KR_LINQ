@@ -10,6 +10,7 @@ Query1(db, "терапевт");
 Query2(db);
 Query3(db);
 Query4(db);
+Query5(db);
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
 static void Query1(ClinicContext db, string specialty)
@@ -71,4 +72,20 @@ static void Query4(ClinicContext db)
 
     foreach (var name in allNames)
         Console.WriteLine(name);
+}
+//5.Для кожного пацієнта вивести дати його першого і останнього візитів.
+static void Query5(ClinicContext db)
+{
+    Console.WriteLine("\n5. Перший та останній візити пацієнтів");
+    var res = db.Patients
+        .Select(p => new
+        {
+            p.Name,
+            First = p.Appointments.Min(a => (DateTime?)a.AppointmentDate),
+            Last = p.Appointments.Max(a => (DateTime?)a.AppointmentDate)
+        })
+        .ToList();
+
+    foreach (var x in res)
+        Console.WriteLine($"{x.Name}: перший = {x.First?.ToString("dd.MM.yyyy") ?? "-"}, останній = {x.Last?.ToString("dd.MM.yyyy") ?? "-"}");
 }
