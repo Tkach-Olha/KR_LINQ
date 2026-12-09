@@ -13,6 +13,7 @@ Query4(db);
 Query5(db);
 Query6(db);
 Query7(db);
+Query8(db, 400m);
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
 static void Query1(ClinicContext db, string specialty)
@@ -122,4 +123,20 @@ static void Query7(ClinicContext db)
 
     foreach (var p in res)
         Console.WriteLine($"{p.Id}. {p.Name}");
+}
+//8.Перелік візитів, дорожчих за P, та їх сума, зведені в один текстовий рядок через «;».
+static void Query8(ClinicContext db, decimal p)
+{
+    Console.WriteLine($"\n8. Візити дорожчі за {p}");
+    var list = db.Appointments
+        .Include(a => a.Doctor)
+        .Include(a => a.Patient)
+        .Where(a => a.Cost > p)
+        .ToList();
+
+    var items = list.Select(a => $"{a.AppointmentDate:dd.MM.yyyy} {a.Patient.Name} ({a.Doctor.Name}) - {a.Cost} грн");
+    decimal sum = list.Sum(a => a.Cost ?? 0m);
+    string result = string.Join("; ", items) + $"; Загальна сума: {sum} грн";
+
+    Console.WriteLine(result);
 }
