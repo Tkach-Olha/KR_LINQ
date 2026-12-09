@@ -12,6 +12,7 @@ Query3(db);
 Query4(db);
 Query5(db);
 Query6(db);
+Query7(db);
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
 static void Query1(ClinicContext db, string specialty)
@@ -108,4 +109,17 @@ static void Query6(ClinicContext db)
 
     foreach (var x in res)
         Console.WriteLine($"{x.Month:D2}.{x.Year}: прийомів = {x.Count}, сума = {x.Total:F2}");
+}
+//7.Пацієнти, які були і у терапевта, і у хірурга, але не були в офтальмолога.
+static void Query7(ClinicContext db)
+{
+    Console.WriteLine("\n7. Пацієнти (терапевт + хірург, без офтальмолога)");
+    var res = db.Patients
+        .Where(p => p.Appointments.Any(a => a.Doctor.Specialty == "терапевт")
+                 && p.Appointments.Any(a => a.Doctor.Specialty == "хірург")
+                 && !p.Appointments.Any(a => a.Doctor.Specialty == "офтальмолог"))
+        .ToList();
+
+    foreach (var p in res)
+        Console.WriteLine($"{p.Id}. {p.Name}");
 }
