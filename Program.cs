@@ -9,7 +9,7 @@ using var db = new ClinicContext("clinic_db", "1234");
 Query1(db, "терапевт");
 Query2(db);
 Query3(db);
-
+Query4(db);
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
 static void Query1(ClinicContext db, string specialty)
@@ -57,4 +57,18 @@ static void Query3(ClinicContext db)
 
     foreach (var x in res)
         Console.WriteLine($"{x.Name}: Сума={x.Sum}, Сер={x.Avg:F2}, Мін={x.Min}, Макс={x.Max}");
+}
+//4.Один алфавітний список імен усіх лікарів і пацієнтів, сортований за прізвищем, іменем, по-батькові.
+static void Query4(ClinicContext db)
+{
+    Console.WriteLine("\n4. Усі лікарі та пацієнти за алфавітом");
+    var allNames = db.Doctors.Select(d => d.Name)
+        .Concat(db.Patients.Select(p => p.Name))
+        .ToList()
+        .OrderBy(n => n.Split(' ').ElementAtOrDefault(0) ?? "")
+        .ThenBy(n => n.Split(' ').ElementAtOrDefault(1) ?? "")
+        .ThenBy(n => n.Split(' ').ElementAtOrDefault(2) ?? "");
+
+    foreach (var name in allNames)
+        Console.WriteLine(name);
 }
