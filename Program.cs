@@ -11,6 +11,7 @@ Query2(db);
 Query3(db);
 Query4(db);
 Query5(db);
+Query6(db);
 
 //1.Лікарі певної спеціальності, відсортовані за кількістю пацієнтів та іменем.
 static void Query1(ClinicContext db, string specialty)
@@ -88,4 +89,23 @@ static void Query5(ClinicContext db)
 
     foreach (var x in res)
         Console.WriteLine($"{x.Name}: перший = {x.First?.ToString("dd.MM.yyyy") ?? "-"}, останній = {x.Last?.ToString("dd.MM.yyyy") ?? "-"}");
+}
+//6.Для кожного місяця виведіть кількість прийомів і сумарну вартість (від найприбутковішого).
+static void Query6(ClinicContext db)
+{
+    Console.WriteLine("\n6. Місяці за прибутковістю");
+    var res = db.Appointments
+        .GroupBy(a => new { a.AppointmentDate.Year, a.AppointmentDate.Month })
+        .Select(g => new
+        {
+            g.Key.Year,
+            g.Key.Month,
+            Count = g.Count(),
+            Total = g.Sum(a => a.Cost ?? 0m)
+        })
+        .OrderByDescending(x => x.Total)
+        .ToList();
+
+    foreach (var x in res)
+        Console.WriteLine($"{x.Month:D2}.{x.Year}: прийомів = {x.Count}, сума = {x.Total:F2}");
 }
